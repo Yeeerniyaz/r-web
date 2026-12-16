@@ -18,6 +18,16 @@ function PlayIcon() {
   );
 }
 
+function rbTrack(event, data = {}) {
+  try {
+    if (typeof window !== 'undefined' && window.umami && typeof window.umami.track === 'function') {
+      window.umami.track(event, data);
+    }
+  } catch {
+    // ignore analytics errors
+  }
+}
+
 function getInitialLang() {
   if (typeof window === 'undefined') return 'ru';
   const param = new URLSearchParams(window.location.search).get('lang');
@@ -106,6 +116,7 @@ export default function App() {
   );
 
   const togglePlayVideo = (id) => {
+    rbTrack('video_play', { id, lang });
     setPlayingVideos((prev) => ({ ...prev, [id]: true }));
   };
 
@@ -169,7 +180,7 @@ export default function App() {
         </div>
 
         <div className="rb-rail-foot">
-          <a href={PHONE_HREF} className="rb-rail-phone">
+          <a href={PHONE_HREF} className="rb-rail-phone" onClick={() => rbTrack('phone_click', { location: 'rail' })}>
             {PHONE_DISPLAY}
           </a>
           <div className="rb-rail-note">{t.brand.railNote}</div>
@@ -178,11 +189,12 @@ export default function App() {
             target="_blank"
             rel="noreferrer"
             className="rb-btn-wa"
+            onClick={() => rbTrack('service_wa_click', { location: 'rail' })}
           >
             {t.brand.railWaBtn}
           </a>
           <div className="rb-rail-socials">
-            <a href={TIKTOK_URL} target="_blank" rel="noreferrer">
+            <a href={TIKTOK_URL} target="_blank" rel="noreferrer" onClick={() => rbTrack('tiktok_click', { location: 'rail' })}>
               TikTok @royal.banners
             </a>
             <a href={INSTAGRAM_URL} target="_blank" rel="noreferrer">
@@ -293,6 +305,33 @@ export default function App() {
           </div>
         </section>
 
+        {/* Trust Strip: Clients & Payment Options */}
+        <section className="rb-trust-strip" aria-label={t.trust.clientsLabel}>
+          <div className="rb-trust-col">
+            <span className="rb-trust-kicker">{t.trust.clientsLabel}</span>
+            <div className="rb-trust-clients">
+              {t.trust.clients.map((client) => (
+                <span key={client} className="rb-trust-client">
+                  {client}
+                </span>
+              ))}
+              <a href="#videos" className="rb-trust-cases-link">
+                {t.trust.casesLink}
+              </a>
+            </div>
+          </div>
+          <div className="rb-trust-col rb-trust-col-pay">
+            <span className="rb-trust-kicker">{t.trust.payLabel}</span>
+            <div className="rb-trust-badges">
+              {t.trust.payments.map((pay) => (
+                <span key={pay} className="rb-trust-badge">
+                  {pay}
+                </span>
+              ))}
+            </div>
+          </div>
+        </section>
+
         {/* Daylight vs Night Architectural Showcase Split */}
         <section className="rb-contrast" aria-label={t.brand.contrastAria}>
           <div className="rb-day-band">
@@ -357,6 +396,7 @@ export default function App() {
                     <span className="rb-service-lead">{cat.leadTime}</span>
                   </div>
                   <h3>{cat.title}</h3>
+                  {cat.priceFrom && <div className="rb-service-price">{cat.priceFrom}</div>}
                   <p className="rb-service-desc">{cat.shortDesc}</p>
                   <ul className="rb-service-list">
                     {cat.services.map((item) => (
@@ -370,6 +410,7 @@ export default function App() {
                   target="_blank"
                   rel="noreferrer"
                   className="rb-service-cta"
+                  onClick={() => rbTrack('service_wa_click', { service: cat.id, lang })}
                 >
                   <span>{t.services.cta}</span>
                   <span aria-hidden="true">→</span>
@@ -554,6 +595,7 @@ export default function App() {
                 target="_blank"
                 rel="noreferrer"
                 className="rb-btn-wa"
+                onClick={() => rbTrack('quote_submit_wa', { service: selectedCategoryId, lang })}
               >
                 {t.quote.submitWa}
               </a>
@@ -615,7 +657,9 @@ export default function App() {
         <footer className="rb-footer">
           <div>
             <strong>ROYAL BANNERS</strong> · {t.footer.tagline} ·{' '}
-            <a href={PHONE_HREF}>{PHONE_DISPLAY}</a>
+            <a href={PHONE_HREF} onClick={() => rbTrack('phone_click', { location: 'footer' })}>
+              {PHONE_DISPLAY}
+            </a>
           </div>
           <div className="rb-footer-links">
             <a href={buildWhatsAppUrl(t.footer.waMsg)} target="_blank" rel="noreferrer">

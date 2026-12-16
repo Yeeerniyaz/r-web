@@ -55,6 +55,13 @@ export const CONTENT = {
         { label: 'РАСЧЁТ ЦЕНЫ', value: 'ТОЛЬКО В WHATSAPP' },
       ],
     },
+    trust: {
+      clientsLabel: 'НАМ ДОВЕРЯЮТ В АЛМАТЫ',
+      clients: ['Kinoplexx', 'Corona', 'Déjàvu'],
+      casesLink: 'Смотреть реальные кейсы →',
+      payLabel: 'УДОБНАЯ ОПЛАТА',
+      payments: ['Kaspi Pay / QR', 'Безнал для ТОО (ЭСФ, АВР)', 'Работаем по договору'],
+    },
     contrast: {
       day: {
         kicker: 'ДНЕВНОЙ ФАСАД · СОБСТВЕННЫЙ ЦЕХ',
@@ -87,6 +94,7 @@ export const CONTENT = {
           shortDesc:
             'Широкоформатная и интерьерная печать высокого разрешения с проклейкой, люверсами и монтажом.',
           leadTime: '1–2 дня',
+          priceFrom: 'от 2 500 ₸/м²',
           services: [
             'Широкоформатная печать на литом и ламинированном баннере',
             'Баннерная сетка для фасадов и строительных лесов',
@@ -102,6 +110,7 @@ export const CONTENT = {
           shortDesc:
             'Световые короба любой формы с равномерной LED-подсветкой IP67 и влагозащитой.',
           leadTime: '2–5 дней',
+          priceFrom: 'от 45 000 ₸/м²',
           services: [
             'Прямоугольные и фигурные фасадные лайтбоксы',
             'Двухсторонние панель-кронштейны',
@@ -117,6 +126,7 @@ export const CONTENT = {
           shortDesc:
             'Фасадные и интерьерные вывески из акрила, композита и нержавеющей стали.',
           leadTime: '2–5 дней',
+          priceFrom: 'от 35 000 ₸',
           services: [
             'Фасадные вывески для магазинов, кафе и офисов',
             'Интерьерные логотипы и таблички на ресепшн',
@@ -132,6 +142,7 @@ export const CONTENT = {
           shortDesc:
             'Объемные световые и несветовые буквы, логотипы и крышные 3D-конструкции.',
           leadTime: '3–7 дней',
+          priceFrom: 'от 8 000 ₸/буква',
           services: [
             'Световые объемные буквы с лицевой подсветкой',
             'Буквы с контражурной подсветкой',
@@ -147,6 +158,7 @@ export const CONTENT = {
           shortDesc:
             'Сварка, антикоррозийная покраска и монтаж несущих рекламных конструкций.',
           leadTime: '2–4 дня',
+          priceFrom: 'от 15 000 ₸/м²',
           services: [
             'Сварные рамы под баннеры и световые вывески',
             'Антикоррозийная грунтовка и покраска',
@@ -162,6 +174,7 @@ export const CONTENT = {
           shortDesc:
             'Оклейка витрин, рекламные стойки, ролл-апы, пресс-стены и навигация.',
           leadTime: '1–3 дня',
+          priceFrom: 'от 5 000 ₸/м²',
           services: [
             'Оклейка витрин и стёкол оракалом и перфоплёнкой',
             'Ролл-апы, X-баннеры и пресс-стены',
@@ -364,6 +377,13 @@ export const CONTENT = {
         { label: 'БАҒА ЕСЕПТЕУ', value: 'ТЕК WHATSAPP-ТА' },
       ],
     },
+    trust: {
+      clientsLabel: 'АЛМАТЫДА БІЗГЕ СЕНЕДІ',
+      clients: ['Kinoplexx', 'Corona', 'Déjàvu'],
+      casesLink: 'Нақты кейстерді көру →',
+      payLabel: 'ЫҢҒАЙЛЫ ТӨЛЕМ',
+      payments: ['Kaspi Pay / QR', 'ЖШС үшін қолма-қолсыз (ЭШФ, АВР)', 'Шарт бойынша жұмыс'],
+    },
     contrast: {
       day: {
         kicker: 'КҮНДІЗГІ ҚАСБЕТ · ЖЕКЕ ЦЕХ',
@@ -396,6 +416,7 @@ export const CONTENT = {
           shortDesc:
             'Жиектерін желімдеу, люверстер орнату және монтажбен жоғары ажыратымдылықтағы кең форматты басып шығару.',
           leadTime: '1–2 күн',
+          priceFrom: '2 500 ₸/м² бастап',
           services: [
             'Құйылған және ламинатталған баннерге кең форматты басып шығару',
             'Қасбеттер мен құрылыс алаңдарына арналған баннер торы',
@@ -411,6 +432,7 @@ export const CONTENT = {
           shortDesc:
             'Біркелкі LED IP67 жарықтандыруы және ылғалдан қорғанысы бар кез келген пішіндегі жарық қораптары.',
           leadTime: '2–5 күн',
+          priceFrom: '45 000 ₸/м² бастап',
           services: [
             'Тікбұрышты және фигуралы қасбет лайтбокстары',
             'Екі жақты панель-кронштейндер',
@@ -426,6 +448,7 @@ export const CONTENT = {
           shortDesc:
             'Акрил, композит және тот баспайтын болаттан жасалған қасбеттік және интерьерлік маңдайшалар.',
           leadTime: '2–5 күн',
+          priceFrom: '35 000 ₸ бастап',
           services: [
             'Дүкен, дәмхана және кеңселерге арналған қасбет маңдайшалары',
             'Ресепшнге арналған интерьер логотиптері мен тақтайшалар',
@@ -441,6 +464,7 @@ export const CONTENT = {
           shortDesc:
             'Жарықты және жарықсыз көлемді әріптер, логотиптер және шатыр 3D-конструкциялары.',
           leadTime: '3–7 күн',
+          priceFrom: '8 000 ₸/әріптен',
           services: [
             'Алдыңғы жарығы бар көлемді әріптер',
             'Контражурлы жарығы бар әріптер',
@@ -456,6 +480,7 @@ export const CONTENT = {
           shortDesc:
             'Тірек жарнама конструкцияларын дәнекерлеу, коррозияға қарсы бояу және орнату.',
           leadTime: '2–4 күн',
+          priceFrom: '15 000 ₸/м² бастап',
           services: [
             'Баннерлер мен жарық маңдайшаларға арналған дәнекерленген рамалар',
             'Коррозияға қарсы грунтовка және бояу',
@@ -471,6 +496,7 @@ export const CONTENT = {
           shortDesc:
             'Витриналарды жапсыру, жарнама тіректері, ролл-аптар, пресс-қабырғалар және навигация.',
           leadTime: '1–3 күн',
+          priceFrom: '5 000 ₸/м² бастап',
           services: [
             'Витриналар мен әйнектерді оракал және перфоплёнкамен жапсыру',
             'Ролл-аптар, X-баннерлер және пресс-қабырғалар',
@@ -673,6 +699,13 @@ export const CONTENT = {
         { label: 'PRICING', value: 'WHATSAPP ONLY' },
       ],
     },
+    trust: {
+      clientsLabel: 'TRUSTED IN ALMATY BY',
+      clients: ['Kinoplexx', 'Corona', 'Déjàvu'],
+      casesLink: 'Watch real projects →',
+      payLabel: 'PAYMENT OPTIONS',
+      payments: ['Kaspi Pay / QR', 'B2B Bank Transfer (ESF, AVR)', 'Official Contract'],
+    },
     contrast: {
       day: {
         kicker: 'DAYLIGHT FACADE · IN-HOUSE WORKSHOP',
@@ -705,6 +738,7 @@ export const CONTENT = {
           shortDesc:
             'High-resolution wide-format and interior printing with hem welding, eyelets, and installation.',
           leadTime: '1–2 days',
+          priceFrom: 'from 2,500 ₸/m²',
           services: [
             'Wide-format printing on cast and laminated vinyl',
             'Banner mesh for facades and scaffolding',
@@ -720,6 +754,7 @@ export const CONTENT = {
           shortDesc:
             'Custom-shaped illuminated cabinets with even IP67 LED lighting and weather sealing.',
           leadTime: '2–5 days',
+          priceFrom: 'from 45,000 ₸/m²',
           services: [
             'Rectangular and custom-shaped facade lightboxes',
             'Double-sided projecting blade signs',
@@ -735,6 +770,7 @@ export const CONTENT = {
           shortDesc:
             'Facade and interior signage crafted from acrylic, aluminum composite, and stainless steel.',
           leadTime: '2–5 days',
+          priceFrom: 'from 35,000 ₸',
           services: [
             'Storefront signboards for retail, cafes, and offices',
             'Interior reception logos and wayfinding plaques',
@@ -750,6 +786,7 @@ export const CONTENT = {
           shortDesc:
             'Illuminated and non-illuminated 3D letters, brand logos, and rooftop structures.',
           leadTime: '3–7 days',
+          priceFrom: 'from 8,000 ₸/letter',
           services: [
             'Front-lit acrylic 3D channel letters',
             'Halo-lit (backlit) architectural letters',
@@ -765,6 +802,7 @@ export const CONTENT = {
           shortDesc:
             'Welding, anti-corrosion priming, and installation of load-bearing signage structures.',
           leadTime: '2–4 days',
+          priceFrom: 'from 15,000 ₸/m²',
           services: [
             'Welded frames for banners and illuminated signs',
             'Anti-corrosion primer and protective paint',
@@ -780,6 +818,7 @@ export const CONTENT = {
           shortDesc:
             'Window vinyl graphics, display stands, roll-ups, press walls, and retail wayfinding.',
           leadTime: '1–3 days',
+          priceFrom: 'from 5,000 ₸/m²',
           services: [
             'Storefront glass wrapping with Oracal & perforated vinyl',
             'Roll-ups, X-banners, and event press walls',
