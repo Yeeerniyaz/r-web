@@ -1,15 +1,12 @@
-import { useEffect, useMemo, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import {
-  CATEGORIES,
-  FAQ_ITEMS,
+  CONTENT,
   INSTAGRAM_URL,
-  NAV_ITEMS,
+  LANGS,
+  LANG_LABELS,
   PHONE_DISPLAY,
   PHONE_HREF,
-  PROCESS_STEPS,
   TIKTOK_URL,
-  VIDEO_FILTERS,
-  WORK_VIDEOS,
   buildWhatsAppUrl,
 } from './data/catalog.js';
 
@@ -21,21 +18,53 @@ function PlayIcon() {
   );
 }
 
+function getInitialLang() {
+  if (typeof window === 'undefined') return 'ru';
+  const param = new URLSearchParams(window.location.search).get('lang');
+  if (param && LANGS.includes(param)) return param;
+  const saved = window.localStorage.getItem('rb_lang');
+  if (saved && LANGS.includes(saved)) return saved;
+  return 'ru';
+}
+
 export default function App() {
+  const [lang, setLang] = useState(getInitialLang);
   const [activeSection, setActiveSection] = useState('overview');
   const [videoFilter, setVideoFilter] = useState('all');
   const [playingVideos, setPlayingVideos] = useState({});
   const [openFaq, setOpenFaq] = useState(0);
+  const [heroPaused, setHeroPaused] = useState(false);
+  const heroVideoRef = useRef(null);
+
+  const t = CONTENT[lang] || CONTENT.ru;
 
   // Interactive WhatsApp brief builder (100% static, zero fake prices)
-  const [selectedCategory, setSelectedCategory] = useState(CATEGORIES[0].title);
+  const [selectedCategoryId, setSelectedCategoryId] = useState('banners');
   const [dimensions, setDimensions] = useState('');
   const [needDesign, setNeedDesign] = useState(true);
   const [needInstall, setNeedInstall] = useState(true);
   const [comment, setComment] = useState('');
 
   useEffect(() => {
-    const sections = NAV_ITEMS.map((item) => document.getElementById(item.id)).filter(Boolean);
+    document.documentElement.lang = lang;
+    document.title = t.meta.title;
+    try {
+      window.localStorage.setItem('rb_lang', lang);
+    } catch {
+      // ignore storage errors
+    }
+  }, [lang, t.meta.title]);
+
+  useEffect(() => {
+    const mq = window.matchMedia?.('(prefers-reduced-motion: reduce)');
+    if (mq?.matches && heroVideoRef.current) {
+      heroVideoRef.current.pause();
+      setHeroPaused(true);
+    }
+  }, []);
+
+  useEffect(() => {
+    const sections = t.nav.map((item) => document.getElementById(item.id)).filter(Boolean);
     if (!sections.length) return undefined;
 
     const observer = new IntersectionObserver(
@@ -52,50 +81,81 @@ export default function App() {
 
     sections.forEach((section) => observer.observe(section));
     return () => observer.disconnect();
-  }, []);
+  }, [t.nav]);
 
   const filteredVideos = useMemo(() => {
-    if (videoFilter === 'all') return WORK_VIDEOS;
-    return WORK_VIDEOS.filter((video) => video.category === videoFilter);
-  }, [videoFilter]);
+    if (videoFilter === 'all') return t.videos.items;
+    return t.videos.items.filter((video) => video.category === videoFilter);
+  }, [videoFilter, t.videos.items]);
 
-  const quoteMessage = useMemo(() => {
-    const lines = [
-      'Здравствуйте! Хочу узнать стоимость в Royal Banners.',
-      `Направление: ${selectedCategory}`,
-    ];
-    if (dimensions.trim()) {
-      lines.push(`Примерные размеры: ${dimensions.trim()}`);
-    }
-    lines.push(`Разработка макета: ${needDesign ? 'нужна' : 'макет уже есть'}`);
-    lines.push(`Монтаж на объекте: ${needInstall ? 'нужен' : 'только изготовление'}`);
-    if (comment.trim()) {
-      lines.push(`Комментарий: ${comment.trim()}`);
-    }
-    return lines.join('\n');
-  }, [selectedCategory, dimensions, needDesign, needInstall, comment]);
+  const selectedCategoryObj = useMemo(
+    () => t.services.items.find((c) => c.id === selectedCategoryId) || t.services.items[0],
+    [selectedCategoryId, t.services.items],
+  );
+
+  const quoteMessage = useMemo(
+    () =>
+      t.quote.buildMessage({
+        category: selectedCategoryObj.title,
+        dimensions,
+        needDesign,
+        needInstall,
+        comment,
+      }),
+    [t.quote, selectedCategoryObj.title, dimensions, needDesign, needInstall, comment],
+  );
 
   const togglePlayVideo = (id) => {
     setPlayingVideos((prev) => ({ ...prev, [id]: true }));
   };
 
+  const toggleHeroVideo = () => {
+    const video = heroVideoRef.current;
+    if (!video) return;
+    if (video.paused) {
+      video.play().catch(() => {});
+      setHeroPaused(false);
+    } else {
+      video.pause();
+      setHeroPaused(true);
+    }
+  };
+
   return (
     <div className="rb-shell">
       {/* Desktop Left Royal Navy Rail */}
-      <aside className="rb-rail" aria-label="Навигация по сайту Royal Banners">
+      <aside className="rb-rail" aria-label={t.brand.navAria}>
         <div>
           <a href="#overview" className="rb-brand">
             <span className="rb-crest">
-              <img src="/assets/logo.svg" alt="Логотип Royal Banners" />
+              <img src="/assets/logo.svg" alt="Royal Banners" />
             </span>
             <span>
-              <span className="rb-brand-name">ROYAL<br />BANNERS</span>
-              <span className="rb-brand-city">АЛМАТЫ · ЦЕХ</span>
+              <span className="rb-brand-name">
+                ROYAL
+                <br />
+                BANNERS
+              </span>
+              <span className="rb-brand-city">{t.brand.city}</span>
             </span>
           </a>
 
+          <div className="rb-lang-switch" role="group" aria-label={t.brand.langAria}>
+            {LANGS.map((code) => (
+              <button
+                key={code}
+                type="button"
+                className={`rb-lang-btn${lang === code ? ' is-active' : ''}`}
+                onClick={() => setLang(code)}
+                aria-pressed={lang === code}
+              >
+                {LANG_LABELS[code]}
+              </button>
+            ))}
+          </div>
+
           <nav className="rb-rail-nav">
-            {NAV_ITEMS.map((item) => (
+            {t.nav.map((item) => (
               <a
                 key={item.id}
                 href={`#${item.id}`}
@@ -112,14 +172,14 @@ export default function App() {
           <a href={PHONE_HREF} className="rb-rail-phone">
             {PHONE_DISPLAY}
           </a>
-          <div className="rb-rail-note">Алматы · Собственный цех · Цены в WhatsApp</div>
+          <div className="rb-rail-note">{t.brand.railNote}</div>
           <a
-            href={buildWhatsAppUrl('Здравствуйте! Подскажите, пожалуйста, стоимость изготовления наружной рекламы.')}
+            href={buildWhatsAppUrl(t.brand.railWaMsg)}
             target="_blank"
             rel="noreferrer"
             className="rb-btn-wa"
           >
-            Рассчитать в WhatsApp
+            {t.brand.railWaBtn}
           </a>
           <div className="rb-rail-socials">
             <a href={TIKTOK_URL} target="_blank" rel="noreferrer">
@@ -141,18 +201,32 @@ export default function App() {
             </span>
             <span className="rb-brand-name">ROYAL BANNERS</span>
           </a>
-          <a
-            href={buildWhatsAppUrl('Здравствуйте! Хочу узнать стоимость вывески или баннера.')}
-            target="_blank"
-            rel="noreferrer"
-            className="rb-btn-wa"
-            style={{ padding: '9px 14px', fontSize: '13px' }}
-          >
-            WhatsApp
-          </a>
+          <div className="rb-mobile-controls">
+            <div className="rb-lang-switch rb-lang-switch-sm" role="group" aria-label={t.brand.langAria}>
+              {LANGS.map((code) => (
+                <button
+                  key={code}
+                  type="button"
+                  className={`rb-lang-btn${lang === code ? ' is-active' : ''}`}
+                  onClick={() => setLang(code)}
+                  aria-pressed={lang === code}
+                >
+                  {LANG_LABELS[code]}
+                </button>
+              ))}
+            </div>
+            <a
+              href={buildWhatsAppUrl(t.brand.mobileWaMsg)}
+              target="_blank"
+              rel="noreferrer"
+              className="rb-btn-wa rb-btn-wa-sm"
+            >
+              WhatsApp
+            </a>
+          </div>
         </div>
-        <nav className="rb-mobile-nav" aria-label="Разделы">
-          {NAV_ITEMS.map((item) => (
+        <nav className="rb-mobile-nav" aria-label={t.brand.mobileNavAria}>
+          {t.nav.map((item) => (
             <a key={item.id} href={`#${item.id}`}>
               {item.num} {item.label}
             </a>
@@ -162,68 +236,103 @@ export default function App() {
 
       {/* Main Content */}
       <main className="rb-main">
-        {/* 01. Hero + Daylight/Night Split */}
+        {/* 01. Cinematic Full-Bleed Royal Navy Hero */}
         <section id="overview" className="rb-hero">
-          <div>
-            <div className="rb-eyebrow">НАРУЖНАЯ РЕКЛАМА ПОЛНОГО ЦИКЛА · АЛМАТЫ</div>
-            <h1>Заметные вывески для бизнеса днём и ночью</h1>
-            <p className="rb-hero-lead">
-              Изготавливаем баннеры, световые лайтбоксы IP67, фасадные вывески, объемные 3D-буквы и
-              сварные металлокаркасы в собственном цеху без посредников. Точную стоимость рассчитываем
-              напрямую в WhatsApp по размерам и фото фасада.
-            </p>
-            <div className="rb-hero-actions">
-              <a
-                href={buildWhatsAppUrl('Здравствуйте! Нужен расчёт стоимости наружной рекламы в Алматы.')}
-                target="_blank"
-                rel="noreferrer"
-                className="rb-btn-wa"
-              >
-                Узнать цену в WhatsApp
-              </a>
-              <a href="#videos" className="rb-btn-outline">
-                Смотреть видео работ (6)
-              </a>
-            </div>
+          <div className="rb-hero-media" aria-hidden="true">
+            <video
+              ref={heroVideoRef}
+              className="rb-hero-video"
+              src="/assets/hero-bg.mp4"
+              poster="/assets/hero-poster.jpg"
+              autoPlay
+              muted
+              loop
+              playsInline
+              preload="metadata"
+            />
+            <div className="rb-hero-scrim" />
           </div>
 
-          <div className="rb-kpi-list" aria-label="Ключевые условия">
-            <div className="rb-kpi-row">
-              <span>СРОК ПРОИЗВОДСТВА</span>
-              <strong>1–5 ДНЕЙ</strong>
+          <button
+            type="button"
+            className="rb-hero-toggle"
+            onClick={toggleHeroVideo}
+            aria-label={heroPaused ? t.hero.playVideo : t.hero.pauseVideo}
+          >
+            {heroPaused ? t.hero.playVideo : t.hero.pauseVideo}
+          </button>
+
+          <div className="rb-hero-inner">
+            <div>
+              <div className="rb-eyebrow">{t.hero.eyebrow}</div>
+              <h1>{t.hero.title}</h1>
+              <p className="rb-hero-lead">{t.hero.lead}</p>
+              <div className="rb-hero-actions">
+                <a
+                  href={buildWhatsAppUrl(t.hero.ctaWaMsg)}
+                  target="_blank"
+                  rel="noreferrer"
+                  className="rb-btn-wa"
+                >
+                  {t.hero.ctaWa}
+                </a>
+                <a href="#videos" className="rb-btn-hero-outline">
+                  {t.hero.ctaVideos}
+                </a>
+              </div>
             </div>
-            <div className="rb-kpi-row">
-              <span>ПРОИЗВОДСТВО</span>
-              <strong>СОБСТВЕННЫЙ ЦЕХ</strong>
-            </div>
-            <div className="rb-kpi-row">
-              <span>МОНТАЖ</span>
-              <strong>ПОД КЛЮЧ В АЛМАТЫ</strong>
-            </div>
-            <div className="rb-kpi-row">
-              <span>РАСЧЁТ ЦЕНЫ</span>
-              <strong>ТОЛЬКО В WHATSAPP</strong>
+
+            <div className="rb-kpi-list" aria-label={t.brand.heroAria}>
+              {t.hero.kpis.map((kpi) => (
+                <div key={kpi.label} className="rb-kpi-row">
+                  <span>{kpi.label}</span>
+                  <strong>{kpi.value}</strong>
+                </div>
+              ))}
             </div>
           </div>
         </section>
 
-        {/* Daylight vs Night Facade Architectural Contrast */}
-        <section className="rb-contrast" aria-label="Дневные и ночные конструкции">
+        {/* Daylight vs Night Architectural Showcase Split */}
+        <section className="rb-contrast" aria-label={t.brand.contrastAria}>
           <div className="rb-day-band">
-            <div className="rb-band-kicker">ДНЕВНОЙ ФАСАД</div>
-            <h2>Баннеры, композитные фризы, витрины и каркасы</h2>
-            <p>
-              Чёткая широкоформатная печать на литом баннере и сетке, аккуратная оклейка стёкол и
-              сварные металлокаркасы с антикоррозийной грунтовкой под климат Алматы.
-            </p>
+            <figure className="rb-contrast-figure">
+              <picture>
+                <source srcSet="/assets/workshop.webp" type="image/webp" />
+                <img
+                  src="/assets/workshop.jpg"
+                  alt={t.contrast.day.alt}
+                  loading="lazy"
+                  className="rb-contrast-img"
+                />
+              </picture>
+              <figcaption>{t.contrast.day.caption}</figcaption>
+            </figure>
+            <div className="rb-band-body">
+              <div className="rb-band-kicker">{t.contrast.day.kicker}</div>
+              <h2>{t.contrast.day.title}</h2>
+              <p>{t.contrast.day.desc}</p>
+            </div>
           </div>
+
           <div className="rb-night-band">
-            <div className="rb-band-kicker">НОЧНАЯ ПОДСВЕТКА</div>
-            <h2>Лайтбоксы IP67 и объемные 3D-буквы</h2>
-            <p>
-              Равномерное свечение без тёмных пятен, влагозащищённые светодиоды и блоки питания,
-              лицевая или контражурная подсветка с подключением на фасаде.
-            </p>
+            <figure className="rb-contrast-figure">
+              <picture>
+                <source srcSet="/assets/facade.webp" type="image/webp" />
+                <img
+                  src="/assets/facade.jpg"
+                  alt={t.contrast.night.alt}
+                  loading="lazy"
+                  className="rb-contrast-img"
+                />
+              </picture>
+              <figcaption>{t.contrast.night.caption}</figcaption>
+            </figure>
+            <div className="rb-band-body">
+              <div className="rb-band-kicker">{t.contrast.night.kicker}</div>
+              <h2>{t.contrast.night.title}</h2>
+              <p>{t.contrast.night.desc}</p>
+            </div>
           </div>
         </section>
 
@@ -231,14 +340,14 @@ export default function App() {
         <section id="services" className="rb-section">
           <div className="rb-sec-head">
             <div>
-              <div className="rb-sec-num">02 / КАТАЛОГ ПРОИЗВОДСТВА</div>
-              <h2>Шесть направлений собственного цеха</h2>
+              <div className="rb-sec-num">{t.services.num}</div>
+              <h2>{t.services.title}</h2>
             </div>
-            <div className="rb-sec-note">Прямой расчёт цены по каждой позиции в WhatsApp</div>
+            <div className="rb-sec-note">{t.services.note}</div>
           </div>
 
           <div className="rb-services-grid">
-            {CATEGORIES.map((cat) => (
+            {t.services.items.map((cat) => (
               <article key={cat.id} className="rb-service-card">
                 <div>
                   <div className="rb-service-top">
@@ -257,14 +366,12 @@ export default function App() {
                 </div>
 
                 <a
-                  href={buildWhatsAppUrl(
-                    `Здравствуйте! Интересует направление «${cat.title}». Подскажите, пожалуйста, ориентировочную стоимость и сроки.`,
-                  )}
+                  href={buildWhatsAppUrl(t.services.waTemplate(cat.title))}
                   target="_blank"
                   rel="noreferrer"
                   className="rb-service-cta"
                 >
-                  <span>Узнать цену в WhatsApp</span>
+                  <span>{t.services.cta}</span>
                   <span aria-hidden="true">→</span>
                 </a>
               </article>
@@ -276,16 +383,16 @@ export default function App() {
         <section id="videos" className="rb-section rb-section-tinted">
           <div className="rb-sec-head">
             <div>
-              <div className="rb-sec-num">03 / ВИДЕО РЕАЛЬНЫХ РАБОТ</div>
-              <h2>Съемки из цеха и с монтажей в Алматы</h2>
+              <div className="rb-sec-num">{t.videos.num}</div>
+              <h2>{t.videos.title}</h2>
             </div>
             <a href={TIKTOK_URL} target="_blank" rel="noreferrer" className="rb-btn-navy">
-              Все ролики в TikTok @royal.banners →
+              {t.videos.tiktokBtn}
             </a>
           </div>
 
-          <div className="rb-filter-row" role="tablist" aria-label="Фильтр видео по категориям">
-            {VIDEO_FILTERS.map((filter) => (
+          <div className="rb-filter-row" role="tablist" aria-label={t.brand.filterAria}>
+            {t.videos.filters.map((filter) => (
               <button
                 key={filter.id}
                 type="button"
@@ -319,7 +426,7 @@ export default function App() {
                         type="button"
                         className="rb-video-trigger"
                         onClick={() => togglePlayVideo(video.id)}
-                        aria-label={`Воспроизвести видео: ${video.title}`}
+                        aria-label={t.videos.playAria(video.title)}
                       >
                         <img
                           src={video.poster}
@@ -339,21 +446,21 @@ export default function App() {
                   <div className="rb-video-body">
                     <div>
                       <div className="rb-video-meta">
-                        <span>{video.num} / {video.categoryLabel}</span>
+                        <span>
+                          {video.num} / {video.categoryLabel}
+                        </span>
                         <span>TIKTOK</span>
                       </div>
                       <h3 className="rb-video-title">{video.title}</h3>
                     </div>
 
                     <a
-                      href={buildWhatsAppUrl(
-                        `Здравствуйте! Посмотрел(а) видео «${video.title}» на сайте banners.nrty.dev. Хочу рассчитать похожий проект.`,
-                      )}
+                      href={buildWhatsAppUrl(t.videos.waTemplate(video.title))}
                       target="_blank"
                       rel="noreferrer"
                       className="rb-video-wa"
                     >
-                      Рассчитать похожий проект в WhatsApp →
+                      {t.videos.waCta}
                     </a>
                   </div>
                 </article>
@@ -366,24 +473,24 @@ export default function App() {
         <section id="quote" className="rb-section">
           <div className="rb-sec-head">
             <div>
-              <div className="rb-sec-num">04 / БЫСТРЫЙ ЗАПРОС РАСЧЁТА</div>
-              <h2>Соберите заявку и отправьте в WhatsApp</h2>
+              <div className="rb-sec-num">{t.quote.num}</div>
+              <h2>{t.quote.title}</h2>
             </div>
-            <div className="rb-sec-note">Без шаблонных прайсов — считаем точно под ваш фасад</div>
+            <div className="rb-sec-note">{t.quote.note}</div>
           </div>
 
           <div className="rb-quote-grid">
             <div className="rb-form-card">
               <div className="rb-field">
-                <label htmlFor="rb-category">Что нужно изготовить</label>
+                <label htmlFor="rb-category">{t.quote.categoryLabel}</label>
                 <select
                   id="rb-category"
                   className="rb-select"
-                  value={selectedCategory}
-                  onChange={(e) => setSelectedCategory(e.target.value)}
+                  value={selectedCategoryId}
+                  onChange={(e) => setSelectedCategoryId(e.target.value)}
                 >
-                  {CATEGORIES.map((cat) => (
-                    <option key={cat.id} value={cat.title}>
+                  {t.services.items.map((cat) => (
+                    <option key={cat.id} value={cat.id}>
                       {cat.title} ({cat.leadTime})
                     </option>
                   ))}
@@ -391,12 +498,12 @@ export default function App() {
               </div>
 
               <div className="rb-field">
-                <label htmlFor="rb-dimensions">Примерные размеры (если известны)</label>
+                <label htmlFor="rb-dimensions">{t.quote.dimensionsLabel}</label>
                 <input
                   id="rb-dimensions"
                   type="text"
                   className="rb-input"
-                  placeholder="Например: 3 × 1.2 м или фасад магазина"
+                  placeholder={t.quote.dimensionsPlaceholder}
                   value={dimensions}
                   onChange={(e) => setDimensions(e.target.value)}
                 />
@@ -409,7 +516,7 @@ export default function App() {
                     checked={needDesign}
                     onChange={(e) => setNeedDesign(e.target.checked)}
                   />
-                  <span>Нужна разработка макета / дизайна</span>
+                  <span>{t.quote.designCheck}</span>
                 </label>
                 <label className="rb-check">
                   <input
@@ -417,17 +524,17 @@ export default function App() {
                     checked={needInstall}
                     onChange={(e) => setNeedInstall(e.target.checked)}
                   />
-                  <span>Нужен монтаж на объекте</span>
+                  <span>{t.quote.installCheck}</span>
                 </label>
               </div>
 
               <div className="rb-field">
-                <label htmlFor="rb-comment">Комментарий или адрес объекта</label>
+                <label htmlFor="rb-comment">{t.quote.commentLabel}</label>
                 <textarea
                   id="rb-comment"
                   rows={3}
                   className="rb-textarea"
-                  placeholder="Например: световые буквы с контражуром, 1-й этаж, район Абая"
+                  placeholder={t.quote.commentPlaceholder}
                   value={comment}
                   onChange={(e) => setComment(e.target.value)}
                 />
@@ -436,7 +543,9 @@ export default function App() {
 
             <div className="rb-preview-card">
               <div>
-                <div className="rb-preview-kicker">ГОТОВОЕ СООБЩЕНИЕ ДЛЯ WHATSAPP · {PHONE_DISPLAY}</div>
+                <div className="rb-preview-kicker">
+                  {t.quote.previewKicker} · {PHONE_DISPLAY}
+                </div>
                 <pre className="rb-preview-text">{quoteMessage}</pre>
               </div>
 
@@ -446,7 +555,7 @@ export default function App() {
                 rel="noreferrer"
                 className="rb-btn-wa"
               >
-                Отправить запрос в WhatsApp →
+                {t.quote.submitWa}
               </a>
             </div>
           </div>
@@ -456,13 +565,13 @@ export default function App() {
         <section id="process" className="rb-section rb-section-tinted">
           <div className="rb-sec-head">
             <div>
-              <div className="rb-sec-num">05 / ЭТАПЫ РАБОТЫ</div>
-              <h2>От сообщения в WhatsApp до готовой вывески</h2>
+              <div className="rb-sec-num">{t.process.num}</div>
+              <h2>{t.process.title}</h2>
             </div>
           </div>
 
           <div className="rb-steps-grid">
-            {PROCESS_STEPS.map((step) => (
+            {t.process.steps.map((step) => (
               <div key={step.step} className="rb-step-card">
                 <div className="rb-step-num">{step.step}</div>
                 <h3>{step.title}</h3>
@@ -476,13 +585,13 @@ export default function App() {
         <section id="faq" className="rb-section">
           <div className="rb-sec-head">
             <div>
-              <div className="rb-sec-num">06 / ЧАСТЫЕ ВОПРОСЫ</div>
-              <h2>Условия заказа, сроки и монтаж</h2>
+              <div className="rb-sec-num">{t.faq.num}</div>
+              <h2>{t.faq.title}</h2>
             </div>
           </div>
 
           <div className="rb-faq-list">
-            {FAQ_ITEMS.map((item, idx) => {
+            {t.faq.items.map((item, idx) => {
               const isOpen = openFaq === idx;
               return (
                 <div key={item.q} className="rb-faq-item">
@@ -505,15 +614,11 @@ export default function App() {
         {/* Footer */}
         <footer className="rb-footer">
           <div>
-            <strong>ROYAL BANNERS</strong> · Наружная реклама в Алматы ·{' '}
+            <strong>ROYAL BANNERS</strong> · {t.footer.tagline} ·{' '}
             <a href={PHONE_HREF}>{PHONE_DISPLAY}</a>
           </div>
           <div className="rb-footer-links">
-            <a
-              href={buildWhatsAppUrl('Здравствуйте! Хочу проконсультироваться по наружной рекламе.')}
-              target="_blank"
-              rel="noreferrer"
-            >
+            <a href={buildWhatsAppUrl(t.footer.waMsg)} target="_blank" rel="noreferrer">
               WhatsApp
             </a>
             <a href={TIKTOK_URL} target="_blank" rel="noreferrer">
