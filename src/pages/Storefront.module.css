@@ -14,7 +14,8 @@
   width: 32px;
   height: 32px;
   border-radius: var(--mantine-radius-sm);
-  background: light-dark(#1b2e3d, #f8f9fa);
+  background: #1b2e3d;
+  border: 1px solid light-dark(#1b2e3d, #31485c);
   flex-shrink: 0;
 }
 
@@ -22,7 +23,7 @@
   width: 19px;
   height: 19px;
   object-fit: contain;
-  filter: light-dark(brightness(0) invert(1), brightness(0));
+  filter: brightness(0) invert(1);
 }
 
 .brandHeading {
@@ -51,9 +52,10 @@
 }
 
 .brandBanner {
-  background: #1b2e3d;
+  --paper-bg: #1b2e3d;
+  background-color: #1b2e3d !important;
   color: #ffffff;
-  border-color: #1b2e3d;
+  border-color: light-dark(#1b2e3d, #2d4356) !important;
 }
 
 .categoryCard {
