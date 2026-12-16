@@ -1,94 +1,92 @@
-import { useState, useEffect, useCallback } from "react";
-import { useParams, useNavigate } from "react-router-dom";
+import { useState, useEffect, useCallback } from 'react';
+import { useParams, useNavigate } from 'react-router-dom';
 import {
-  Container,
-  Title,
-  Text,
-  Grid,
-  Card,
-  Image,
-  Button,
-  Group,
-  Center,
-  Skeleton,
-  Modal,
-  Box,
   ActionIcon,
-  Badge,
   Affix,
+  Alert,
+  Badge,
+  Box,
+  Button,
+  Card,
+  Center,
+  Container,
+  Group,
+  Image,
+  Modal,
+  SimpleGrid,
+  Skeleton,
+  Stack,
+  Text,
+  Title,
   Transition,
   rem,
-  Alert,
-} from "@mantine/core";
-import { useWindowScroll } from "@mantine/hooks";
+  useComputedColorScheme,
+  useMantineColorScheme,
+} from '@mantine/core';
+import { useWindowScroll } from '@mantine/hooks';
 import {
   IconArrowLeft,
-  IconZoomIn,
-  IconPhotoOff,
   IconArrowUp,
-  IconPhoto,
-  IconX,
   IconChevronLeft,
   IconChevronRight,
-} from "@tabler/icons-react";
+  IconMoon,
+  IconPhoto,
+  IconPhotoOff,
+  IconSun,
+  IconX,
+} from '@tabler/icons-react';
 
-// 🔥 Senior Update: Импортируем метод из нового единого axios.js
-import { fetchPortfolio } from "../api/axios.js";
+import { fetchPortfolio } from '../api/axios.js';
+import classes from './Storefront.module.css';
+
+const CATEGORY_META = {
+  banners: {
+    title: 'Баннеры',
+    desc: 'Примеры широкоформатной и интерьерной печати.',
+  },
+  lightboxes: {
+    title: 'Лайтбоксы',
+    desc: 'Галерея световых коробов различной сложности.',
+  },
+  signboards: {
+    title: 'Вывески',
+    desc: 'Фасадные и интерьерные вывески.',
+  },
+  '3d-figures': {
+    title: 'Объемные фигуры',
+    desc: 'Реализованные проекты объемных световых и несветовых букв.',
+  },
+  'metal-frames': {
+    title: 'Металлокаркасы',
+    desc: 'Несущие конструкции и сварочные работы.',
+  },
+  'pos-materials': {
+    title: 'POS-материалы',
+    desc: 'Оформление витрин, ролл-апы и промо-столы.',
+  },
+};
 
 export default function Category() {
-  const { id } = useParams(); // Получаем ID категории из URL
+  const { id } = useParams();
   const navigate = useNavigate();
   const [scroll, scrollTo] = useWindowScroll();
+  const { setColorScheme } = useMantineColorScheme();
+  const computedColorScheme = useComputedColorScheme('light', {
+    getInitialValueInEffect: true,
+  });
 
-  // ==========================================
-  // СЛОВАРЬ КАТЕГОРИЙ (Метаданные для шапки)
-  // ==========================================
-  const categoryMeta = {
-    banners: {
-      title: "Баннеры",
-      desc: "Примеры нашей широкоформатной и интерьерной печати.",
-    },
-    lightboxes: {
-      title: "Лайтбоксы",
-      desc: "Галерея световых коробов различной сложности.",
-    },
-    signboards: {
-      title: "Вывески",
-      desc: "Фасадные и интерьерные вывески премиум-класса.",
-    },
-    "3d-figures": {
-      title: "Объемные фигуры",
-      desc: "Реализованные проекты объемных световых и несветовых букв.",
-    },
-    "metal-frames": {
-      title: "Металлокаркасы",
-      desc: "Надежные несущие конструкции и сварные работы.",
-    },
-    "pos-materials": {
-      title: "ПОС материалы",
-      desc: "Оформление витрин, ролл-апы и промо-столы.",
-    },
+  const currentMeta = CATEGORY_META[id] || {
+    title: 'Наши работы',
+    desc: 'Галерея выполненных проектов',
   };
 
-  const currentMeta = categoryMeta[id] || {
-    title: "Наши работы",
-    desc: "Галерея выполненных проектов",
-  };
-
-  // ==========================================
-  // СОСТОЯНИЯ ДАННЫХ
-  // ==========================================
   const [items, setItems] = useState([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(null);
 
-  // Состояния для Fullscreen Lightbox (галерея)
   const [selectedItem, setSelectedItem] = useState(null);
   const [currentImageIndex, setCurrentImageIndex] = useState(0);
 
-  // ==========================================
-  // ЗАГРУЗКА И ФИЛЬТРАЦИЯ ПОРТФОЛИО (REAL DATA)
-  // ==========================================
   useEffect(() => {
     const fetchCategoryItems = async () => {
       try {
@@ -97,17 +95,14 @@ export default function Category() {
         const response = await fetchPortfolio();
         const allItems = response.data.data || response.data || [];
 
-        // Фильтруем работы для текущей категории
         const filteredItems = allItems.filter((item) => {
-          const itemCat = item.category?.toLowerCase().replace("_", "-");
+          const itemCat = item.category?.toLowerCase().replace('_', '-');
           return itemCat === id;
         });
         setItems(filteredItems);
       } catch (err) {
-        console.error("Ошибка загрузки галереи:", err);
-        setError(
-          "Не удалось загрузить галерею работ. Пожалуйста, попробуйте позже.",
-        );
+        console.error('Ошибка загрузки галереи:', err);
+        setError('Не удалось загрузить галерею работ. Попробуйте позже.');
         setItems([]);
       } finally {
         setLoading(false);
@@ -117,39 +112,29 @@ export default function Category() {
     fetchCategoryItems();
   }, [id]);
 
-  // ==========================================
-  // 🔥 SENIOR FIX: ФОРМИРОВАНИЕ АБСОЛЮТНЫХ URL ДЛЯ КАРТИНОК
-  // ==========================================
   const getFullUrl = (url) => {
     if (!url) return null;
-    if (url.startsWith("http") || url.startsWith("data:")) return url;
-    
-    // Получаем базовый URL бэкенда (из .env) или используем дефолтный порт
-    const baseUrl = import.meta.env.VITE_API_URL || "http://localhost:5505";
-    
-    // Если VITE_API_URL заканчивается на /api, отрезаем его, так как папка /uploads лежит в корне
-    const serverUrl = baseUrl.replace(/\/api\/?$/, "");
-    
+    if (url.startsWith('http') || url.startsWith('data:')) return url;
+    const baseUrl = import.meta.env.VITE_API_URL || 'https://api-r.yeee.kz/api';
+    const serverUrl = baseUrl.replace(/\/api\/?$/, '');
     return `${serverUrl}${url.startsWith('/') ? '' : '/'}${url}`;
-  };
-
-  // ==========================================
-  // ВСПОМОГАТЕЛЬНЫЕ ФУНКЦИИ И НАВИГАЦИЯ ЛАЙТБОКСА
-  // ==========================================
-  const handleItemClick = (item) => {
-    setSelectedItem(item);
-    setCurrentImageIndex(0);
-  };
-
-  const closeLightbox = () => {
-    setSelectedItem(null);
   };
 
   const getAllImages = (item) => {
     if (!item) return [];
-    if (item.imageUrls && item.imageUrls.length > 0) return item.imageUrls.map(getFullUrl);
+    if (item.imageUrls && item.imageUrls.length > 0) {
+      return item.imageUrls.map(getFullUrl);
+    }
     if (item.imageUrl) return [getFullUrl(item.imageUrl)];
     return [];
+  };
+
+  const getCoverImage = (item) => {
+    if (item.imageUrls && item.imageUrls.length > 0) {
+      return getFullUrl(item.imageUrls[0]);
+    }
+    if (item.imageUrl) return getFullUrl(item.imageUrl);
+    return null;
   };
 
   const images = getAllImages(selectedItem);
@@ -162,119 +147,85 @@ export default function Category() {
     setCurrentImageIndex((prev) => (prev === 0 ? images.length - 1 : prev - 1));
   }, [images.length]);
 
-  // 🔥 SENIOR FEATURE: Поддержка перелистывания с клавиатуры
   useEffect(() => {
     const handleKeyDown = (e) => {
       if (!selectedItem) return;
-      if (e.key === "ArrowRight") handleNext();
-      if (e.key === "ArrowLeft") handlePrev();
-      if (e.key === "Escape") closeLightbox();
+      if (e.key === 'ArrowRight') handleNext();
+      if (e.key === 'ArrowLeft') handlePrev();
+      if (e.key === 'Escape') setSelectedItem(null);
     };
 
-    window.addEventListener("keydown", handleKeyDown);
-    return () => window.removeEventListener("keydown", handleKeyDown);
+    window.addEventListener('keydown', handleKeyDown);
+    return () => window.removeEventListener('keydown', handleKeyDown);
   }, [selectedItem, handleNext, handlePrev]);
 
-  // Извлекаем обложку для карточки (с преобразованием URL)
-  const getCoverImage = (item) => {
-    if (item.imageUrls && item.imageUrls.length > 0) return getFullUrl(item.imageUrls[0]);
-    if (item.imageUrl) return getFullUrl(item.imageUrl);
-    return null;
-  };
-
   return (
-    <div
-      style={{
-        fontFamily: '"Google Sans", sans-serif',
-        backgroundColor: "#f8f9fa",
-        minHeight: "100vh",
-        paddingBottom: "80px",
-      }}
-    >
-      {/* ========================================== */}
-      {/* ПЛАВАЮЩАЯ КНОПКА "НАВЕРХ" */}
-      {/* ========================================== */}
-      <Affix position={{ bottom: rem(20), right: rem(20) }}>
+    <Box bg="var(--mantine-color-body)" mih="100vh" pb={64}>
+      <Affix position={{ bottom: rem(20), right: rem(20) }} zIndex={50}>
         <Transition transition="slide-up" mounted={scroll.y > 300}>
           {(transitionStyles) => (
             <ActionIcon
-              style={{
-                ...transitionStyles,
-                backgroundColor: "#1B2E3D",
-                color: "white",
-                border: "none",
-                boxShadow: "0 4px 12px rgba(27, 46, 61, 0.3)",
-              }}
-              onClick={() => scrollTo({ y: 0 })}
-              size="xl"
-              radius="xl"
+              style={transitionStyles}
+              variant="default"
+              size="lg"
               aria-label="Вернуться наверх"
+              onClick={() => scrollTo({ y: 0 })}
             >
-              <IconArrowUp size={24} stroke={2} />
+              <IconArrowUp size={18} stroke={1.5} />
             </ActionIcon>
           )}
         </Transition>
       </Affix>
 
-      {/* ========================================== */}
-      {/* ШАПКА ГАЛЕРЕИ */}
-      {/* ========================================== */}
-      <Box
-        bg="white"
-        pt={60}
-        pb={40}
-        style={{ borderBottom: "1px solid #eaeaea" }}
-      >
-        <Container size="lg">
-          <Group mb="xl">
+      <Box component="header" className={classes.header}>
+        <Container size="lg" h={64}>
+          <Group justify="space-between" align="center" h="100%">
             <Button
               variant="subtle"
               color="gray"
-              leftSection={<IconArrowLeft size={16} />}
-              onClick={() => navigate("/")}
-              style={{ padding: 0 }}
+              size="sm"
+              leftSection={<IconArrowLeft size={16} stroke={1.5} />}
+              onClick={() => navigate('/')}
             >
               На главную
             </Button>
+            <ActionIcon
+              variant="default"
+              size="md"
+              onClick={() =>
+                setColorScheme(computedColorScheme === 'dark' ? 'light' : 'dark')
+              }
+              aria-label="Переключить тему"
+            >
+              {computedColorScheme === 'dark' ? (
+                <IconSun size={16} stroke={1.5} />
+              ) : (
+                <IconMoon size={16} stroke={1.5} />
+              )}
+            </ActionIcon>
           </Group>
-
-          <Center style={{ flexDirection: "column" }}>
-            <Badge
-              color="gray"
-              variant="light"
-              mb="sm"
-              size="lg"
-              style={{ color: "#1B2E3D" }}
-            >
-              Категория
-            </Badge>
-            <Title
-              order={1}
-              ta="center"
-              style={{
-                color: "#1B2E3D",
-                fontSize: "clamp(32px, 5vw, 48px)",
-                fontFamily: '"Alyamama", sans-serif',
-                letterSpacing: "1px",
-              }}
-            >
-              {currentMeta.title}
-            </Title>
-            <Text c="dimmed" size="lg" ta="center" mt="md" maw={600}>
-              {currentMeta.desc}
-            </Text>
-          </Center>
         </Container>
       </Box>
 
-      {/* ========================================== */}
-      {/* СЕТКА ГАЛЕРЕИ */}
-      {/* ========================================== */}
+      <Container size="lg" pt={48} pb={32}>
+        <Stack gap="xs">
+          <Badge variant="default" size="sm" w="fit-content">
+            Категория
+          </Badge>
+          <Title order={1} style={{ letterSpacing: '-0.02em' }}>
+            {currentMeta.title}
+          </Title>
+          <Text c="dimmed" size="md" maw={560}>
+            {currentMeta.desc}
+          </Text>
+        </Stack>
+      </Container>
+
       {error && (
-        <Container size="lg" mt="xl">
+        <Container size="lg" mb="lg">
           <Alert
-            icon={<IconPhotoOff size={16} />}
-            title="Упс!"
+            icon={<IconPhotoOff size={16} stroke={1.5} />}
+            title="Ошибка загрузки"
             color="red"
             variant="light"
           >
@@ -283,198 +234,123 @@ export default function Category() {
         </Container>
       )}
 
-      <Container size="lg" mt={50}>
+      <Container size="lg">
         {loading ? (
-          <Grid gutter="xl">
+          <SimpleGrid cols={{ base: 1, sm: 2, md: 3 }} spacing="md">
             {[1, 2, 3, 4, 5, 6].map((i) => (
-              <Grid.Col span={{ base: 12, sm: 6, md: 4 }} key={i}>
-                <Skeleton height={300} radius="md" />
-              </Grid.Col>
+              <Skeleton key={i} height={300} radius="sm" />
             ))}
-          </Grid>
+          </SimpleGrid>
         ) : items.length > 0 ? (
-          <Grid gutter="xl">
+          <SimpleGrid cols={{ base: 1, sm: 2, md: 3 }} spacing="md">
             {items.map((item) => {
               const coverImage = getCoverImage(item);
               const allImages = getAllImages(item);
               return (
-                <Grid.Col span={{ base: 12, sm: 6, md: 4 }} key={item.id}>
-                  <Card
-                    shadow="sm"
-                    padding="lg"
-                    radius="md"
-                    withBorder
-                    style={{
-                      cursor: "pointer",
-                      transition: "transform 0.3s ease, box-shadow 0.3s ease",
-                      height: "100%",
-                      display: "flex",
-                      flexDirection: "column",
-                    }}
-                    onMouseEnter={(e) => {
-                      e.currentTarget.style.transform = "translateY(-5px)";
-                      e.currentTarget.style.boxShadow =
-                        "0 12px 24px rgba(27, 46, 61, 0.15)";
-                    }}
-                    onMouseLeave={(e) => {
-                      e.currentTarget.style.transform = "translateY(0)";
-                      e.currentTarget.style.boxShadow =
-                        "var(--mantine-shadow-sm)";
-                    }}
-                    onClick={() => handleItemClick(item)}
-                  >
-                    <Card.Section
-                      style={{ position: "relative", overflow: "hidden" }}
-                    >
-                      <Image
-                        src={coverImage}
-                        height={250}
-                        alt={item.title}
-                        fallbackSrc="https://placehold.co/600x400?text=Изображение+не+найдено"
-                        style={{ transition: "transform 0.5s ease" }}
-                        onMouseEnter={(e) =>
-                          (e.currentTarget.style.transform = "scale(1.05)")
-                        }
-                        onMouseLeave={(e) =>
-                          (e.currentTarget.style.transform = "scale(1)")
-                        }
-                      />
-
-                      {allImages.length > 1 && (
-                        <Badge
-                          variant="white"
-                          size="sm"
-                          leftSection={<IconPhoto size={12} />}
-                          style={{
-                            position: "absolute",
-                            bottom: 10,
-                            right: 10,
-                            boxShadow: "0 2px 10px rgba(0,0,0,0.2)",
-                            fontWeight: 700,
-                            color: "#1B2E3D",
-                          }}
-                        >
-                          +{allImages.length - 1} фото
-                        </Badge>
-                      )}
-
-                      <div
-                        style={{
-                          position: "absolute",
-                          top: 10,
-                          right: 10,
-                          backgroundColor: "rgba(0,0,0,0.5)",
-                          borderRadius: "50%",
-                          padding: "8px",
-                          display: "flex",
-                        }}
+                <Card
+                  key={item.id}
+                  p={0}
+                  className={classes.galleryCard}
+                  onClick={() => {
+                    setSelectedItem(item);
+                    setCurrentImageIndex(0);
+                  }}
+                >
+                  <Box style={{ position: 'relative' }}>
+                    <Image
+                      src={coverImage}
+                      h={240}
+                      alt={item.title}
+                      fallbackSrc="https://placehold.co/600x400?text=No+Image"
+                    />
+                    {allImages.length > 1 && (
+                      <Badge
+                        variant="default"
+                        size="xs"
+                        leftSection={<IconPhoto size={12} stroke={1.5} />}
+                        style={{ position: 'absolute', bottom: 10, right: 10 }}
                       >
-                        <IconZoomIn color="white" size={20} />
-                      </div>
-                    </Card.Section>
-
-                    <Box mt="md" style={{ flexGrow: 1 }}>
-                      <Title
-                        order={4}
-                        style={{ color: "#1B2E3D" }}
-                        lineClamp={1}
-                      >
-                        {item.title}
-                      </Title>
-                      <Text size="sm" c="dimmed" mt="xs" lineClamp={3}>
-                        {item.description || "Описание отсутствует"}
-                      </Text>
-                    </Box>
-                  </Card>
-                </Grid.Col>
+                        +{allImages.length - 1}
+                      </Badge>
+                    )}
+                  </Box>
+                  <Box p="md">
+                    <Title order={4} lineClamp={1}>
+                      {item.title}
+                    </Title>
+                    <Text size="sm" c="dimmed" mt={4} lineClamp={2}>
+                      {item.description || 'Описание отсутствует'}
+                    </Text>
+                  </Box>
+                </Card>
               );
             })}
-          </Grid>
+          </SimpleGrid>
         ) : (
-          <Center
-            style={{
-              flexDirection: "column",
-              padding: "80px 20px",
-              textAlign: "center",
-            }}
-          >
-            <IconPhotoOff size={60} color="#dee2e6" stroke={1.5} />
-            <Title order={3} mt="md" style={{ color: "#1B2E3D" }}>
+          <Center py={64} style={{ flexDirection: 'column', textAlign: 'center' }}>
+            <IconPhotoOff size={36} stroke={1.5} color="var(--mantine-color-dimmed)" />
+            <Title order={3} mt="md">
               Работы пока не добавлены
             </Title>
-            <Text c="dimmed" mt="xs" maw={400}>
-              В данной категории еще нет загруженных проектов. Загляните сюда
-              чуть позже или перейдите в другой раздел.
+            <Text c="dimmed" size="sm" mt="xs" maw={400}>
+              В данной категории еще нет загруженных проектов.
             </Text>
-            <Button
-              mt="xl"
-              variant="default"
-              onClick={() => navigate("/#catalog")}
-            >
-              Смотреть другие услуги
+            <Button mt="lg" variant="default" onClick={() => navigate('/portfolio')}>
+              Смотреть все работы
             </Button>
           </Center>
         )}
       </Container>
 
-      {/* ========================================== */}
-      {/* 🔥 SENIOR LIGHTBOX: ПРЕМИАЛЬНЫЙ ПРОСМОТР ФОТО */}
-      {/* ========================================== */}
       <Modal
         opened={!!selectedItem}
-        onClose={closeLightbox}
+        onClose={() => setSelectedItem(null)}
         fullScreen
         withCloseButton={false}
-        transitionProps={{ transition: "fade", duration: 250 }}
+        transitionProps={{ transition: 'fade', duration: 200 }}
         styles={{
           inner: { padding: 0 },
-          content: { backgroundColor: "#0f0f0f", color: "white" },
+          content: { backgroundColor: '#101113', color: '#ffffff' },
           body: {
-            height: "100vh",
-            display: "flex",
-            flexDirection: "column",
+            height: '100vh',
+            display: 'flex',
+            flexDirection: 'column',
             padding: 0,
           },
         }}
       >
         {selectedItem && (
           <>
-            {/* ВЕРХНЯЯ ПАНЕЛЬ: Заголовок и кнопка закрытия */}
-            <Group
-              justify="space-between"
-              align="flex-start"
-              p="md"
-              style={{ flexShrink: 0 }}
-            >
-              <Box style={{ maxWidth: "80%" }}>
-                <Title order={3} style={{ color: "white" }} lineClamp={1}>
+            <Group justify="space-between" align="flex-start" p="md" style={{ flexShrink: 0 }}>
+              <Box style={{ maxWidth: '80%' }}>
+                <Title order={3} c="white" lineClamp={1}>
                   {selectedItem.title}
                 </Title>
-                <Text size="sm" style={{ color: "rgba(255,255,255,0.7)" }}>
-                  {selectedItem.description}
-                </Text>
+                {selectedItem.description && (
+                  <Text size="sm" c="gray.4">
+                    {selectedItem.description}
+                  </Text>
+                )}
               </Box>
               <ActionIcon
-                onClick={closeLightbox}
-                size="xl"
-                variant="transparent"
+                onClick={() => setSelectedItem(null)}
+                size="lg"
+                variant="subtle"
                 color="gray"
-                style={{ color: "white" }}
               >
-                <IconX size={32} />
+                <IconX size={22} stroke={1.5} color="white" />
               </ActionIcon>
             </Group>
 
-            {/* ЦЕНТРАЛЬНАЯ ЗОНА: Основное изображение и стрелки */}
             <Box
               style={{
                 flexGrow: 1,
-                position: "relative",
-                display: "flex",
-                alignItems: "center",
-                justifyContent: "center",
-                overflow: "hidden",
-                padding: "0 16px",
+                position: 'relative',
+                display: 'flex',
+                alignItems: 'center',
+                justifyContent: 'center',
+                overflow: 'hidden',
+                padding: '0 16px',
               }}
             >
               {images.length > 1 && (
@@ -483,30 +359,23 @@ export default function Category() {
                     e.stopPropagation();
                     handlePrev();
                   }}
-                  size="xl"
-                  variant="transparent"
-                  style={{
-                    position: "absolute",
-                    left: 10,
-                    zIndex: 10,
-                    color: "white",
-                    backgroundColor: "rgba(0,0,0,0.3)",
-                    borderRadius: "50%",
-                  }}
+                  size="lg"
+                  variant="filled"
+                  color="dark"
+                  style={{ position: 'absolute', left: 16, zIndex: 10 }}
                 >
-                  <IconChevronLeft size={40} />
+                  <IconChevronLeft size={22} stroke={1.5} />
                 </ActionIcon>
               )}
 
               <Image
                 src={images[currentImageIndex]}
                 alt={selectedItem.title}
-                fallbackSrc="https://placehold.co/800x600?text=Ошибка+загрузки"
+                fallbackSrc="https://placehold.co/800x600?text=Error"
                 style={{
-                  maxHeight: "80vh",
-                  maxWidth: "100%",
-                  objectFit: "contain",
-                  transition: "opacity 0.2s ease",
+                  maxHeight: '78vh',
+                  maxWidth: '100%',
+                  objectFit: 'contain',
                 }}
               />
 
@@ -516,51 +385,43 @@ export default function Category() {
                     e.stopPropagation();
                     handleNext();
                   }}
-                  size="xl"
-                  variant="transparent"
-                  style={{
-                    position: "absolute",
-                    right: 10,
-                    zIndex: 10,
-                    color: "white",
-                    backgroundColor: "rgba(0,0,0,0.3)",
-                    borderRadius: "50%",
-                  }}
+                  size="lg"
+                  variant="filled"
+                  color="dark"
+                  style={{ position: 'absolute', right: 16, zIndex: 10 }}
                 >
-                  <IconChevronRight size={40} />
+                  <IconChevronRight size={22} stroke={1.5} />
                 </ActionIcon>
               )}
             </Box>
 
-            {/* НИЖНЯЯ ПАНЕЛЬ: Лента миниатюр */}
             {images.length > 1 && (
               <Box
+                p="md"
                 style={{
                   flexShrink: 0,
-                  padding: "16px",
-                  overflowX: "auto",
-                  display: "flex",
-                  justifyContent: "center",
+                  overflowX: 'auto',
+                  display: 'flex',
+                  justifyContent: 'center',
                 }}
               >
-                <Group gap="sm" style={{ flexWrap: "nowrap" }}>
+                <Group gap="xs" wrap="nowrap">
                   {images.map((imgUrl, idx) => (
                     <Image
                       key={idx}
                       src={imgUrl}
-                      w={60}
-                      h={60}
-                      radius="md"
+                      w={56}
+                      h={56}
+                      radius="sm"
                       onClick={() => setCurrentImageIndex(idx)}
                       style={{
-                        objectFit: "cover",
-                        cursor: "pointer",
+                        objectFit: 'cover',
+                        cursor: 'pointer',
                         border:
                           currentImageIndex === idx
-                            ? "2px solid #FF8C00"
-                            : "2px solid transparent",
-                        opacity: currentImageIndex === idx ? 1 : 0.5,
-                        transition: "all 0.2s ease",
+                            ? '2px solid #ffffff'
+                            : '2px solid transparent',
+                        opacity: currentImageIndex === idx ? 1 : 0.45,
                       }}
                     />
                   ))}
@@ -570,6 +431,6 @@ export default function Category() {
           </>
         )}
       </Modal>
-    </div>
+    </Box>
   );
 }

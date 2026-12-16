@@ -1,0 +1,111 @@
+.header {
+  position: sticky;
+  top: 0;
+  z-index: 40;
+  background: light-dark(rgba(255, 255, 255, 0.92), rgba(16, 17, 19, 0.92));
+  backdrop-filter: blur(8px);
+  border-bottom: 1px solid var(--mantine-color-default-border);
+}
+
+.brandMark {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 30px;
+  height: 30px;
+  border-radius: var(--mantine-radius-sm);
+  background: light-dark(var(--mantine-color-dark-8), var(--mantine-color-gray-0));
+  flex-shrink: 0;
+}
+
+.brandMark img {
+  width: 18px;
+  height: 18px;
+  object-fit: contain;
+  filter: light-dark(brightness(0) invert(1), brightness(0));
+}
+
+.primaryCta {
+  background: light-dark(var(--mantine-color-dark-8), var(--mantine-color-gray-0));
+  color: light-dark(var(--mantine-color-white), var(--mantine-color-dark-9));
+  border: 1px solid light-dark(var(--mantine-color-dark-8), var(--mantine-color-gray-0));
+  transition: opacity 120ms ease;
+}
+
+.primaryCta:hover {
+  background: light-dark(var(--mantine-color-dark-7), var(--mantine-color-gray-2));
+  color: light-dark(var(--mantine-color-white), var(--mantine-color-dark-9));
+}
+
+.section {
+  border-top: 1px solid var(--mantine-color-default-border);
+}
+
+.subtleSurface {
+  background: light-dark(var(--mantine-color-gray-0), var(--mantine-color-dark-8));
+}
+
+.categoryCard {
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+  cursor: pointer;
+  background: var(--mantine-color-body);
+  border: 1px solid var(--mantine-color-default-border);
+  transition: border-color 140ms ease, background-color 140ms ease;
+}
+
+.categoryCard:hover {
+  border-color: light-dark(var(--mantine-color-dark-4), var(--mantine-color-dark-2));
+  background: light-dark(var(--mantine-color-gray-0), var(--mantine-color-dark-8));
+}
+
+.galleryCard {
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+  cursor: pointer;
+  background: var(--mantine-color-body);
+  border: 1px solid var(--mantine-color-default-border);
+  transition: border-color 140ms ease;
+  overflow: hidden;
+}
+
+.galleryCard:hover {
+  border-color: light-dark(var(--mantine-color-dark-4), var(--mantine-color-dark-2));
+}
+
+.galleryThumb {
+  width: 100%;
+  height: 240px;
+  object-fit: cover;
+  display: block;
+  background: light-dark(var(--mantine-color-gray-1), var(--mantine-color-dark-7));
+}
+
+.metricCell {
+  padding: 24px 0;
+}
+
+.tableHeader {
+  position: sticky;
+  top: 0;
+  z-index: 2;
+  background: light-dark(var(--mantine-color-gray-0), var(--mantine-color-dark-7));
+}
+
+.navLink {
+  color: var(--mantine-color-dimmed);
+  text-decoration: none;
+  font-size: 14px;
+  font-weight: 500;
+  transition: color 120ms ease;
+}
+
+.navLink:hover {
+  color: var(--mantine-color-text);
+}
+
+.mono {
+  font-family: var(--mantine-font-family-monospace);
+}

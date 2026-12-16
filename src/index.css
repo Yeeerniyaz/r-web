@@ -1,9 +1,19 @@
-/* client/src/index.css */
-@import url('https://fonts.googleapis.com/css2?family=Alyamama:wght@300..900&family=Google+Sans:ital,opsz,wght@0,17..18,400..700;1,17..18,400..700&display=swap');
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
 
-/* Базовые сбросы (если нужны) */
+html {
+  scroll-behavior: smooth;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
 body {
   margin: 0;
   padding: 0;
-  box-sizing: border-box;
+  background-color: var(--mantine-color-body);
+  color: var(--mantine-color-text);
+  overflow-x: hidden;
 }
