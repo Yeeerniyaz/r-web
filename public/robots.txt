@@ -9,4 +9,4 @@ Disallow: /users
 Disallow: /settings
 Disallow: /login
 
-Sitemap: https://ukb.yeee.kz/sitemap.xml
+Sitemap: https://banners.nrty.dev/sitemap.xml
