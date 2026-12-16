@@ -20,8 +20,9 @@ function PlayIcon() {
 
 function rbTrack(event, data = {}) {
   try {
-    if (typeof window !== 'undefined' && window.umami && typeof window.umami.track === 'function') {
-      window.umami.track(event, data);
+    if (typeof window !== 'undefined' && window.goatcounter && typeof window.goatcounter.count === 'function') {
+      const extra = data && (data.source || data.product || data.id) ? `/${data.source || data.product || data.id}` : '';
+      window.goatcounter.count({ path: `banners/${event}${extra}`, title: `Royal Banners: ${event}`, event: true });
     }
   } catch {
     // ignore analytics errors
