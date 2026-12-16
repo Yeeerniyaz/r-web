@@ -8,7 +8,22 @@ import '@mantine/core/styles.css';
 import './index.css';
 
 const theme = createTheme({
-  primaryColor: 'dark',
+  primaryColor: 'navy',
+  primaryShade: { light: 8, dark: 4 },
+  colors: {
+    navy: [
+      '#eef3f7',
+      '#dce4ec',
+      '#b7c7d6',
+      '#8ea7be',
+      '#6b8aa9',
+      '#54779a',
+      '#476d93',
+      '#365a7e',
+      '#1B2E3D',
+      '#12202B',
+    ],
+  },
   defaultRadius: 'sm',
   fontFamily:
     'Inter, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif',

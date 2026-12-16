@@ -2,47 +2,58 @@
   position: sticky;
   top: 0;
   z-index: 40;
-  background: light-dark(rgba(255, 255, 255, 0.92), rgba(16, 17, 19, 0.92));
+  background: light-dark(rgba(255, 255, 255, 0.94), rgba(15, 23, 30, 0.92));
   backdrop-filter: blur(8px);
-  border-bottom: 1px solid var(--mantine-color-default-border);
+  border-bottom: 1px solid light-dark(#e3e8ee, #243240);
 }
 
 .brandMark {
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  width: 30px;
-  height: 30px;
+  width: 32px;
+  height: 32px;
   border-radius: var(--mantine-radius-sm);
-  background: light-dark(var(--mantine-color-dark-8), var(--mantine-color-gray-0));
+  background: light-dark(#1b2e3d, #f8f9fa);
   flex-shrink: 0;
 }
 
 .brandMark img {
-  width: 18px;
-  height: 18px;
+  width: 19px;
+  height: 19px;
   object-fit: contain;
   filter: light-dark(brightness(0) invert(1), brightness(0));
 }
 
+.brandHeading {
+  color: light-dark(#1b2e3d, #f8f9fa);
+}
+
 .primaryCta {
-  background: light-dark(var(--mantine-color-dark-8), var(--mantine-color-gray-0));
-  color: light-dark(var(--mantine-color-white), var(--mantine-color-dark-9));
-  border: 1px solid light-dark(var(--mantine-color-dark-8), var(--mantine-color-gray-0));
-  transition: opacity 120ms ease;
+  background: light-dark(#1b2e3d, #f8f9fa);
+  color: light-dark(#ffffff, #1b2e3d);
+  border: 1px solid light-dark(#1b2e3d, #f8f9fa);
+  transition: background-color 120ms ease, border-color 120ms ease;
 }
 
 .primaryCta:hover {
-  background: light-dark(var(--mantine-color-dark-7), var(--mantine-color-gray-2));
-  color: light-dark(var(--mantine-color-white), var(--mantine-color-dark-9));
+  background: light-dark(#263e52, #e5ebf0);
+  border-color: light-dark(#263e52, #e5ebf0);
+  color: light-dark(#ffffff, #1b2e3d);
 }
 
 .section {
-  border-top: 1px solid var(--mantine-color-default-border);
+  border-top: 1px solid light-dark(#e3e8ee, #243240);
 }
 
 .subtleSurface {
-  background: light-dark(var(--mantine-color-gray-0), var(--mantine-color-dark-8));
+  background: light-dark(#f8f9fa, #131c24);
+}
+
+.brandBanner {
+  background: #1b2e3d;
+  color: #ffffff;
+  border-color: #1b2e3d;
 }
 
 .categoryCard {
@@ -51,36 +62,42 @@
   flex-direction: column;
   cursor: pointer;
   background: var(--mantine-color-body);
-  border: 1px solid var(--mantine-color-default-border);
+  border: 1px solid light-dark(#e3e8ee, #243240);
   transition: border-color 140ms ease, background-color 140ms ease;
 }
 
 .categoryCard:hover {
-  border-color: light-dark(var(--mantine-color-dark-4), var(--mantine-color-dark-2));
-  background: light-dark(var(--mantine-color-gray-0), var(--mantine-color-dark-8));
+  border-color: light-dark(#1b2e3d, #6b8aa9);
+  background: light-dark(#f8f9fa, #131c24);
 }
 
-.galleryCard {
+.videoCard {
   height: 100%;
   display: flex;
   flex-direction: column;
-  cursor: pointer;
   background: var(--mantine-color-body);
-  border: 1px solid var(--mantine-color-default-border);
+  border: 1px solid light-dark(#e3e8ee, #243240);
+  overflow: hidden;
   transition: border-color 140ms ease;
+}
+
+.videoCard:hover {
+  border-color: light-dark(#1b2e3d, #6b8aa9);
+}
+
+.videoWrapper {
+  position: relative;
+  width: 100%;
+  aspect-ratio: 9 / 16;
+  background: #111b24;
   overflow: hidden;
 }
 
-.galleryCard:hover {
-  border-color: light-dark(var(--mantine-color-dark-4), var(--mantine-color-dark-2));
-}
-
-.galleryThumb {
+.videoPlayer {
   width: 100%;
-  height: 240px;
+  height: 100%;
   object-fit: cover;
   display: block;
-  background: light-dark(var(--mantine-color-gray-1), var(--mantine-color-dark-7));
 }
 
 .metricCell {
@@ -88,10 +105,7 @@
 }
 
 .tableHeader {
-  position: sticky;
-  top: 0;
-  z-index: 2;
-  background: light-dark(var(--mantine-color-gray-0), var(--mantine-color-dark-7));
+  background: light-dark(#f8f9fa, #131c24);
 }
 
 .navLink {
@@ -103,7 +117,7 @@
 }
 
 .navLink:hover {
-  color: var(--mantine-color-text);
+  color: light-dark(#1b2e3d, #ffffff);
 }
 
 .mono {
