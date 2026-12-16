@@ -30,7 +30,7 @@ export default function App() {
   // Interactive WhatsApp brief builder (100% static, zero fake prices)
   const [selectedCategory, setSelectedCategory] = useState(CATEGORIES[0].title);
   const [dimensions, setDimensions] = useState('');
-  const [needMeasure, setNeedMeasure] = useState(true);
+  const [needDesign, setNeedDesign] = useState(true);
   const [needInstall, setNeedInstall] = useState(true);
   const [comment, setComment] = useState('');
 
@@ -67,13 +67,13 @@ export default function App() {
     if (dimensions.trim()) {
       lines.push(`Примерные размеры: ${dimensions.trim()}`);
     }
-    lines.push(`Бесплатный замер в Алматы: ${needMeasure ? 'нужен' : 'не нужен'}`);
+    lines.push(`Разработка макета: ${needDesign ? 'нужна' : 'макет уже есть'}`);
     lines.push(`Монтаж на объекте: ${needInstall ? 'нужен' : 'только изготовление'}`);
     if (comment.trim()) {
       lines.push(`Комментарий: ${comment.trim()}`);
     }
     return lines.join('\n');
-  }, [selectedCategory, dimensions, needMeasure, needInstall, comment]);
+  }, [selectedCategory, dimensions, needDesign, needInstall, comment]);
 
   const togglePlayVideo = (id) => {
     setPlayingVideos((prev) => ({ ...prev, [id]: true }));
@@ -112,7 +112,7 @@ export default function App() {
           <a href={PHONE_HREF} className="rb-rail-phone">
             {PHONE_DISPLAY}
           </a>
-          <div className="rb-rail-note">Алматы · Бесплатный замер · Цены в WhatsApp</div>
+          <div className="rb-rail-note">Алматы · Собственный цех · Цены в WhatsApp</div>
           <a
             href={buildWhatsAppUrl('Здравствуйте! Подскажите, пожалуйста, стоимость изготовления наружной рекламы.')}
             target="_blank"
@@ -193,12 +193,12 @@ export default function App() {
               <strong>1–5 ДНЕЙ</strong>
             </div>
             <div className="rb-kpi-row">
-              <span>ВЫЕЗД НА ЗАМЕР</span>
-              <strong>БЕСПЛАТНО В АЛМАТЫ</strong>
+              <span>ПРОИЗВОДСТВО</span>
+              <strong>СОБСТВЕННЫЙ ЦЕХ</strong>
             </div>
             <div className="rb-kpi-row">
-              <span>ГАРАНТИЯ</span>
-              <strong>12 МЕСЯЦЕВ</strong>
+              <span>МОНТАЖ</span>
+              <strong>ПОД КЛЮЧ В АЛМАТЫ</strong>
             </div>
             <div className="rb-kpi-row">
               <span>РАСЧЁТ ЦЕНЫ</span>
@@ -406,10 +406,10 @@ export default function App() {
                 <label className="rb-check">
                   <input
                     type="checkbox"
-                    checked={needMeasure}
-                    onChange={(e) => setNeedMeasure(e.target.checked)}
+                    checked={needDesign}
+                    onChange={(e) => setNeedDesign(e.target.checked)}
                   />
-                  <span>Нужен бесплатный замер в Алматы</span>
+                  <span>Нужна разработка макета / дизайна</span>
                 </label>
                 <label className="rb-check">
                   <input
@@ -477,7 +477,7 @@ export default function App() {
           <div className="rb-sec-head">
             <div>
               <div className="rb-sec-num">06 / ЧАСТЫЕ ВОПРОСЫ</div>
-              <h2>Условия заказа, сроки и гарантия</h2>
+              <h2>Условия заказа, сроки и монтаж</h2>
             </div>
           </div>
 
