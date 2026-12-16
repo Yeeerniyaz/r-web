@@ -231,7 +231,7 @@ export default function Category() {
                   poster={video.poster}
                   controls
                   playsInline
-                  preload="metadata"
+                  preload="none"
                   className={classes.videoPlayer}
                 />
               </Box>

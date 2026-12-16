@@ -98,7 +98,7 @@ export const WORK_VIDEOS = [
     category: 'signboards',
     categoryLabel: 'Вывески',
     src: '/videos/work_1.mp4',
-    poster: '/videos/work_1.jpg',
+    poster: '/videos/work_1.jpg?v=2',
   },
   {
     id: 'work-2',
@@ -106,7 +106,7 @@ export const WORK_VIDEOS = [
     category: '3d-figures',
     categoryLabel: 'Объемные буквы',
     src: '/videos/work_2.mp4',
-    poster: '/videos/work_2.jpg',
+    poster: '/videos/work_2.jpg?v=2',
   },
   {
     id: 'work-3',
@@ -114,7 +114,7 @@ export const WORK_VIDEOS = [
     category: 'lightboxes',
     categoryLabel: 'Лайтбоксы',
     src: '/videos/work_3.mp4',
-    poster: '/videos/work_3.jpg',
+    poster: '/videos/work_3.jpg?v=2',
   },
   {
     id: 'work-4',
@@ -122,7 +122,7 @@ export const WORK_VIDEOS = [
     category: 'banners',
     categoryLabel: 'Баннеры',
     src: '/videos/work_4.mp4',
-    poster: '/videos/work_4.jpg',
+    poster: '/videos/work_4.jpg?v=2',
   },
   {
     id: 'work-5',
@@ -130,7 +130,7 @@ export const WORK_VIDEOS = [
     category: 'signboards',
     categoryLabel: 'Вывески',
     src: '/videos/work_5.mp4',
-    poster: '/videos/work_5.jpg',
+    poster: '/videos/work_5.jpg?v=2',
   },
   {
     id: 'work-6',
@@ -138,7 +138,7 @@ export const WORK_VIDEOS = [
     category: 'metal-frames',
     categoryLabel: 'Производство',
     src: '/videos/work_6.mp4',
-    poster: '/videos/work_6.jpg',
+    poster: '/videos/work_6.jpg?v=2',
   },
 ];
 
